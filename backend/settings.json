@@ -1,0 +1,6 @@
+{
+	"debug": false,
+	"host": "127.0.0.1",
+	"port": 8080,
+	"database_url": "sqlite:///backend/dev.db"
+}
