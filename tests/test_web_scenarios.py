@@ -140,7 +140,50 @@ def test_s16_scenario_matches_the_deterministic_runtime(tmp_path: Path) -> None:
     actual = asyncio.run(workflow.run_workflow(**call_input))
 
     assert set(call_input) <= set(workflow.WORKFLOW_TOOL["input_schema"]["properties"])
-    assert shown_result == actual
+
+    # Everything the runtime derives deterministically must match the recorded
+    # run exactly.
+    assert actual["launched"] == shown_result["launched"]
+    assert actual["result"] == shown_result["result"]
+    for key in ("taskId", "taskType", "runId", "workflowName", "status", "usage"):
+        assert actual["task"][key] == shown_result["task"][key]
+
+    # Agents spawned through parallel() and pipeline() complete in
+    # nondeterministic order -- the very reason journal keys hash call content
+    # instead of using a completion counter -- so the recorded progress stream
+    # is one valid interleaving, not the only one. Compare the concurrent part
+    # as a multiset and pin down only the ordering the runtime guarantees.
+    shown_progress = shown_result["task"]["progress"]
+    actual_progress = actual["task"]["progress"]
+
+    assert [event for event in actual_progress if event["type"] == "workflow_phase"] == [
+        {"type": "workflow_phase", "title": title}
+        for title in ("Review", "Verify")
+    ]
+    assert actual_progress[-1] == {
+        "type": "workflow_log", "message": "confirmed 6 real finding(s)"
+    }
+    verify_index = next(
+        index
+        for index, event in enumerate(actual_progress)
+        if event["type"] == "workflow_phase" and event["title"] == "Verify"
+    )
+    for index, event in enumerate(actual_progress):
+        if event["type"] != "workflow_agent":
+            continue
+        assert event["status"] == "done"
+        phase = "Review" if event["label"].startswith("audit:") else "Verify"
+        assert event["phase"] == phase
+        # Verify agents can only run once the Verify phase has been announced,
+        # while Review audits may legally finish after it (pipeline has no
+        # barrier between stages).
+        if phase == "Verify":
+            assert index > verify_index
+
+    def canonical(events):
+        return sorted(json.dumps(event, sort_keys=True) for event in events)
+
+    assert canonical(actual_progress) == canonical(shown_progress)
 
 
 def test_generated_s16_metadata_extends_s15_without_registry_false_positives() -> None:

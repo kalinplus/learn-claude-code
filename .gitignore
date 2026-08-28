@@ -233,3 +233,6 @@ test_providers.py
 # Internal analysis artifacts (not learning material)
 analysis/
 analysis_progress.md
+
+# Personal rebuild practice (Phase 2 learning artifacts, never for upstream PRs)
+rebuild/

@@ -301,8 +301,7 @@ python s08_context_compact/code.py
 ### 实验一：较早的结果被替换
 
 ```text
-请读取 s01_agent_loop 到 s05_todo_write 五节课程的 README.md，
-比较它们的一级标题，并总结这些标题的命名规律。
+请读取 s01_agent_loop 到 s05_todo_write 五节课程的 README.md，比较它们的一级标题，并总结这些标题的命名规律。
 ```
 
 任务会产生至少 5 条文件读取结果。最近 3 条保持完整，更早且较长的结果会变成 `[Earlier tool result omitted.]`。已经转存的结果会保留保存路径。
@@ -310,8 +309,7 @@ python s08_context_compact/code.py
 ### 实验二：大结果转存
 
 ```text
-请分析 web/src/data/generated/docs.json 的数据结构，
-并说明一条课程记录包含哪些主要字段。
+请分析 web/src/data/generated/docs.json 的数据结构，并说明一条课程记录包含哪些主要字段。
 ```
 
 文件内容超过单轮预算时，终端仍能完成任务，同时 `.task_outputs/tool-results/` 中会出现完整结果文件。
@@ -319,8 +317,7 @@ python s08_context_compact/code.py
 ### 实验三：自动摘要
 
 ```text
-请比较 s08_context_compact/code.py 和 s09_memory/code.py，
-说明它们分别怎样管理当前上下文和持久记忆。
+请比较 s08_context_compact/code.py 和 s09_memory/code.py，说明它们分别怎样管理当前上下文和持久记忆。
 ```
 
 当读取结果使 `estimate_chars(messages)` 超过 50000 时，终端会打印 `[auto compact]` 和 transcript 路径。后续调用使用 `[Compacted]` 摘要继续完成比较。
