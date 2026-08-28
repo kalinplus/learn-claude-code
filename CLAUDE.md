@@ -54,7 +54,7 @@ Dependencies: `pip install -r requirements.txt` (anthropic, python-dotenv, pyyam
 ## 收获总结
 ```
 - 完成标准：核心实现跑通 + 验收测试通过 + 两份文档就位。变体不是过关条件。
-- 精选章节（按序）：✅ s01 agent loop（2026-08-25 完成）→ s02 tool use（当前）→ s05 todo write → s06 subagent → s08 context compact → s10 task system → s13 agent teams。
+- 精选章节（按序）：✅ s01 agent loop（2026-08-25 完成）→ ✅ s02 tool use → ✅ s03+s04 hooks → ✅ s05 todo write（2026-08-28 完成）→ s06 subagent（当前）→ s08 context compact → s10 task system → s13 agent teams。
 
 ### 对 Claude 的行为约束
 

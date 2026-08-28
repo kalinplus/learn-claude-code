@@ -265,27 +265,8 @@ TOOL_HANDLERS = {
 }
 
 
-# ---- core: the agent loop (yours to write) ----
+# ---- From rebuild/s01: the agent loop (Q&A notes live there) ----
 def agent_loop(messages: list):
-    # Answer these five questions and the loop writes itself:
-    # 1. How is the loop organized? What is the first thing each round does?
-    # 2. Does the assistant reply go back into messages? In what shape?
-    # 3. How do you tell "model wants a tool" apart from "model is done"?
-    # 4. On a tool_use block: what do you execute, and how does the result
-    #    get appended (role? content shape)?
-    #    (Side thought: do you want to echo the running command to the user?)
-    # 5. When do you return?
-    """
-    回答：
-    1. 循环的构造：
-        a. 构造包含完整历史和用户输入的消息，发送给模型
-        b. 接受模型回复，根据 stop_reason 判断下一步是调用工具、将工具调用结果插入消息并继续循环，还是回复并退出循环
-        c. 如果调用工具，可能有很多个 block，遍历，并且逐个调用工具，将结果插入消息
-    2. assistant 的回复会加入到 messages 中，作为对话历史，这样下一次交互也可以看到；作为 messages 中的一个元素加入。注意如果是 tool_use，它的 role 是 user
-    3. 通过 resp.stop_reason 的值来区分模型需要调用工具还是完成了
-    4. 在 tool_use block 中，直接使用 run_bash 执行工具调用；将结果以 user 身份（因为不是模型做的，是我们(用户)在本地做的）；run_bash 的返回值只是字符串，但是由于可能有多个 tool use block，要将每个结果分别按照 type, tool_use_id, content 组装，然后拼接到一个列表里，统一作为一个 user 回复的 content 插入 messages，保证回复中 user - assistant 的配对
-    5. 返回空值
-    """
     while True:
         resp = client.messages.create(
             model=MODEL,
