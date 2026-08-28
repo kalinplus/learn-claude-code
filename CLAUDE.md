@@ -40,10 +40,19 @@ Dependencies: `pip install -r requirements.txt` (anthropic, python-dotenv, pyyam
 
 用户已完成全书通读（Phase 1），现在处于 Phase 2：**从记忆重写精选章节**。目标是内化 harness 设计——产出是用户的能力，不是代码。这份契约约束 Claude 在 rebuild 会话中的行为。
 
-- 重写位置：`rebuild/sXX_<name>/code.py`，对照原版 `sXX_<name>/code.py`。`rebuild/` 已 gitignore，练习代码不会混进任何上游 PR。
+- 重写位置：`rebuild/sXX_<name>/code.py`，对照原版 `sXX_<name>/code.py`。`rebuild/`只在 `rebuild` 分支提交，练习代码不会混进任何上游 PR。
 - 每章必须产出两份文档（与 code.py 同目录）：
   - `API_NOTES.md`：**过程中**随时记录——API 格式与接口契约、loop / 工具的标准做法、思考和踩坑。用户可请 Claude 代笔或补充。
-  - `NOTES.md`：**章末**复盘——遇到的问题、怎么解决的、收获总结。必须用户亲自写，Claude 不代写。
+  - `NOTES.md`：**章末**复盘——遇到的问题、怎么解决的、收获总结。必须用户亲自写，Claude 不代写。格式为：
+```
+# sXX_<name> · 章末复盘
+
+## 遇到的问题
+
+## 怎么解决的
+
+## 收获总结
+```
 - 完成标准：核心实现跑通 + 验收测试通过 + 两份文档就位。变体不是过关条件。
 - 精选章节（按序）：✅ s01 agent loop（2026-08-25 完成）→ s02 tool use（当前）→ s05 todo write → s06 subagent → s08 context compact → s10 task system → s13 agent teams。
 
@@ -53,6 +62,7 @@ Dependencies: `pip install -r requirements.txt` (anthropic, python-dotenv, pyyam
 
 - **不代写核心控制流**：agent loop、tool dispatch、todo 状态机、subagent 上下文隔离、compaction 策略、任务依赖图、团队协作协议。这些代码的第一行必须出自用户之手。除非用户明确说"这一环我放弃，你来写"，否则只给思路不给代码。
 - **可以做**：概念问答（README 层面的原理）、API/SDK 语法与工具链帮助、环境配置、外围胶水代码（tool schema JSON、参数格式）的提示。
+- **脚手架语言**：code.py 里的引导注释/问题、API_NOTES.md 等 Claude 产出的说明性文字用中文写，只保留必要英文术语（API 名、字段名、marker 等）。
 - **卡住求助时**：给一句话提示或反问，不给代码。API 用法错误（参数名、返回结构）可以直接答。
 - **Debug 分工**：API 用法错 → 直接帮；逻辑错（loop 不终止、状态没更新）→ 让用户自己定位，可帮忙验证假设。
 - 用户写完一章后，按请求执行两类任务：
