@@ -1,0 +1,4 @@
+本次主要的三个学习教训。
+第一个是模型它返回的 `response.stop_reason`，最常见的是 `tool_use` 和 `end_turn`，但是还会出现 `max_token` 等其他的。这种时候，如果你只是枚举可能出现的其中某些选项，那一旦来了个意外选项，就会导致无限循环和调用。所以一定要留出一个默认的出口。
+第二个是模型回复，以及其中如果包含了工具调用，又如何继续下一轮 Agent Loop 这个过程。原则上是调用的时候一定是最后一条是 `user`，结束的时候一定最后一条是 `assistant`，中间一定是 `user` 和 `assistant` 的 `message` 交替。核心是让用户的问题都被解决了。具体来说呢，对于 `assistant`，我们都是原样透传的，不管它有几个 Text block，有几个 Tool use block 的请求。而对于 Tool use，不管有几个，我们都会逐个执行，然后把它们拼接到一个 `user` 的这个 `message` 里，来保证上面的原则成立。
+第三，实现过程中出现了双层渲染的现象。本质是外层的 loop 和 agent loop 的职责你要分清楚。如果只是把 command 的执行和输出交给 Agent Loop，那最后的 `end_turn` 的 text 按理来说就应该属于外层 Loop；当然如果想说，由本次 User 发起请求开始，到最后 Assistant 回答结束，可能包括工具调用的过程都由 Agent Loop 来输出也没问题。关键是要有一个不变的划分。
