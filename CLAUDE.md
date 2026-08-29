@@ -55,6 +55,7 @@ Dependencies: `pip install -r requirements.txt` (anthropic, python-dotenv, pyyam
 ```
 - 完成标准：核心实现跑通 + 验收测试通过 + 两份文档就位。变体不是过关条件。
 - 精选章节（按序）：✅ s01 agent loop（2026-08-25 完成）→ ✅ s02 tool use → ✅ s03+s04 hooks → ✅ s05 todo write（2026-08-28 完成）→ s06 subagent（当前）→ s08 context compact → s10 task system → s13 agent teams。
+- 基线规则（与原教程的分歧）：每章 rebuild 基于**上一期 rebuild 的代码**累积（如 s06 基于 rebuild/s05，含 todo_write + reminder），而不是原教程的章节基线（原版 s06 基于 s03/s04，无 todo）。由此产生的、原版没有的设计问题（如"子代理是否共享 TODO 单例"）记录在该章 API_NOTES.md。
 
 ### 对 Claude 的行为约束
 
@@ -64,6 +65,7 @@ Dependencies: `pip install -r requirements.txt` (anthropic, python-dotenv, pyyam
 - **可以做**：概念问答（README 层面的原理）、API/SDK 语法与工具链帮助、环境配置、外围胶水代码（tool schema JSON、参数格式）的提示。
 - **脚手架语言**：code.py 里的引导注释/问题、API_NOTES.md 等 Claude 产出的说明性文字用中文写，只保留必要英文术语（API 名、字段名、marker 等）。
 - **卡住求助时**：给一句话提示或反问，不给代码。API 用法错误（参数名、返回结构）可以直接答。
+- **脚手架引导问题只问不答**：问题里不嵌提示或答案（函数名、参数、兜底值、原版做法等都不给），答案由用户自己写。验收测试需要固定的接口名除外（那是契约，不是提示）。
 - **Debug 分工**：API 用法错 → 直接帮；逻辑错（loop 不终止、状态没更新）→ 让用户自己定位，可帮忙验证假设。
 - 用户写完一章后，按请求执行两类任务：
   1. **结构化对比**：diff `rebuild/sXX/code.py` 与原版，列出 (1) 漏掉的 edge case (2) 多写的防御/抽象 (3) 设计不同的点及各自 trade-off。不重写用户代码。
